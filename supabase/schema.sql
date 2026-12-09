@@ -57,3 +57,8 @@ create policy "own categories" on public.categories
 drop policy if exists "own activities" on public.activities;
 create policy "own activities" on public.activities
   for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Permisos: los proyectos nuevos de Supabase no los otorgan automáticamente.
+-- Solo usuarios con sesión iniciada; RLS (arriba) limita cada fila a su dueño.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.categories, public.activities to authenticated;
