@@ -4,7 +4,7 @@ Registro personal de actividades (espiritual, trabajo, tiempo libre…) para And
 
 ## Descargar la app
 Última versión: **Releases → 41.apk**  
-Enlace directo: `https://github.com/<usuario>/<repo>/releases/latest/download/41.apk`
+Enlace directo: `https://github.com/Cyclondiaz12/41-app/releases/latest/download/41.apk`
 
 Cada `push` a `main` compila un APK nuevo con GitHub Actions (`.github/workflows/build-apk.yml`).
 Todas las versiones se firman con la misma clave (`android/app/app41.keystore`), así que se instalan encima de la anterior sin perder datos.
