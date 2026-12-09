@@ -40,8 +40,18 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          set -o pipefail
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee ../build.log
           cp app/build/outputs/apk/release/app-release.apk ../41.apk
+
+      - name: Guardar registro del error en la rama ci-logs
+        if: failure()
+        run: |
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          cp build.log /tmp/build.log
+          git checkout --orphan ci-logs && git rm -rfq . && cp /tmp/build.log build.log
+          git add build.log && git commit -qm "Registro de compilación ${{ github.run_number }}"
+          git push -f origin ci-logs
 
       - uses: actions/upload-artifact@v4
         with:
