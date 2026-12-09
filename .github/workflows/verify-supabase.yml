@@ -1,0 +1,35 @@
+name: Verificar Supabase
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-supabase.yml', 'www/config.js', 'supabase/**']
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Consultar tablas y configuración de acceso
+        run: |
+          URL=$(grep -o "https://[a-z0-9]*\.supabase\.co" www/config.js)
+          KEY=$(grep -o "sb_publishable_[A-Za-z0-9_-]*" www/config.js)
+          {
+            echo "Fecha: $(date -u)"
+            for t in categories activities; do
+              code=$(curl -s -o body.txt -w '%{http_code}' "$URL/rest/v1/$t?select=id,synced_at&limit=0" -H "apikey: $KEY")
+              echo "Tabla $t -> HTTP $code $(head -c 300 body.txt)"
+            done
+            echo "Auth settings:"
+            curl -s "$URL/auth/v1/settings" -H "apikey: $KEY" | python3 -c "import sys,json; d=json.load(sys.stdin); print('  email habilitado:', d.get('external',{}).get('email'), '| autoconfirm (sin confirmar correo):', d.get('mailer_autoconfirm'), '| registro deshabilitado:', d.get('disable_signup'))"
+          } | tee supabase-check.txt
+      - name: Guardar resultado en la rama ci-logs
+        run: |
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          cp supabase-check.txt /tmp/r.txt
+          git checkout --orphan ci-logs && git rm -rfq . && cp /tmp/r.txt supabase-check.txt
+          git add supabase-check.txt && git commit -qm "Verificación de Supabase" && git push -f origin ci-logs
