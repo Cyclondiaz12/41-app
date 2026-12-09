@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b1a33">
+  <title>41</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Pantalla de acceso -->
+  <section id="auth" class="screen hidden">
+    <div class="auth-box">
+      <img src="icon.png" alt="" class="auth-logo">
+      <h1>41</h1>
+      <p class="muted">Registro de actividades</p>
+      <form id="auth-form" autocomplete="on">
+        <input id="auth-email" type="email" placeholder="Correo" required autocomplete="email">
+        <input id="auth-pass" type="password" placeholder="Contraseña (mín. 6)" required minlength="6" autocomplete="current-password">
+        <button type="submit" class="btn primary" id="auth-login">Entrar</button>
+        <button type="button" class="btn" id="auth-signup">Crear cuenta</button>
+      </form>
+      <p id="auth-msg" class="msg"></p>
+      <button class="link" id="auth-local">Usar sin cuenta (solo en este teléfono)</button>
+    </div>
+  </section>
+
+  <!-- App principal -->
+  <section id="app" class="screen hidden">
+    <header class="topbar">
+      <h1 id="view-title">Hoy</h1>
+      <button id="sync-btn" class="sync" title="Sincronizar"><span id="sync-dot"></span><span id="sync-txt"></span></button>
+    </header>
+
+    <main id="views">
+      <!-- HOY -->
+      <div class="view" id="view-today">
+        <div class="daynav">
+          <button class="icon-btn" id="day-prev" aria-label="Día anterior">‹</button>
+          <button class="daylabel" id="day-label"></button>
+          <button class="icon-btn" id="day-next" aria-label="Día siguiente">›</button>
+        </div>
+        <div id="day-summary" class="summary"></div>
+        <div id="day-list" class="list"></div>
+      </div>
+
+      <!-- HISTORIAL -->
+      <div class="view hidden" id="view-history">
+        <input id="hist-search" type="search" placeholder="Buscar…">
+        <div id="hist-filters" class="chips scroll"></div>
+        <div id="hist-list" class="list"></div>
+      </div>
+
+      <!-- ESTADÍSTICAS -->
+      <div class="view hidden" id="view-stats">
+        <div class="seg" id="stats-range">
+          <button data-r="7" class="on">7 días</button>
+          <button data-r="30">30 días</button>
+          <button data-r="365">Año</button>
+        </div>
+        <div id="stats-body"></div>
+      </div>
+
+      <!-- AJUSTES -->
+      <div class="view hidden" id="view-settings">
+        <h2>Categorías</h2>
+        <div id="cat-list" class="list"></div>
+        <button class="btn" id="cat-add">+ Nueva categoría</button>
+
+        <h2>Cuenta y sincronización</h2>
+        <div class="card" id="acct-info"></div>
+
+        <details class="card">
+          <summary>Configuración del servidor (Supabase)</summary>
+          <label>URL del proyecto<input id="cfg-url" placeholder="https://xxxx.supabase.co"></label>
+          <label>Clave pública (anon key)<input id="cfg-key" placeholder="eyJ…"></label>
+          <button class="btn" id="cfg-save">Guardar</button>
+        </details>
+
+        <h2>Respaldo</h2>
+        <div class="row">
+          <button class="btn" id="export-btn">Exportar JSON</button>
+          <label class="btn file">Importar JSON<input type="file" id="import-file" accept="application/json"></label>
+        </div>
+        <p class="muted small" id="version-info"></p>
+      </div>
+    </main>
+
+    <button id="fab" class="fab" aria-label="Nueva actividad">+</button>
+
+    <nav class="tabbar">
+      <button data-view="today" class="on"><span>☀️</span>Hoy</button>
+      <button data-view="history"><span>📜</span>Historial</button>
+      <button data-view="stats"><span>📊</span>Estadísticas</button>
+      <button data-view="settings"><span>⚙️</span>Ajustes</button>
+    </nav>
+  </section>
+
+  <!-- Hoja: actividad -->
+  <div id="sheet-act" class="sheet hidden">
+    <div class="sheet-bg" data-close></div>
+    <form class="sheet-body" id="act-form">
+      <div class="sheet-head">
+        <h2 id="act-title-h">Nueva actividad</h2>
+        <button type="button" class="icon-btn" data-close>✕</button>
+      </div>
+      <div id="act-cats" class="chips wrap"></div>
+      <input id="act-title" placeholder="¿Qué hiciste?" required maxlength="200">
+      <div class="row">
+        <label>Fecha<input type="date" id="act-date" required></label>
+        <label>Hora<input type="time" id="act-time"></label>
+      </div>
+      <label>Duración
+        <div class="row dur">
+          <input type="number" id="act-dur" min="0" max="1440" inputmode="numeric" placeholder="min">
+          <button type="button" data-d="15">15m</button><button type="button" data-d="30">30m</button>
+          <button type="button" data-d="60">1h</button><button type="button" data-d="120">2h</button>
+        </div>
+      </label>
+      <label>Cómo me sentí</label>
+      <div class="moods" id="act-mood">
+        <button type="button" data-m="1">😞</button><button type="button" data-m="2">😕</button>
+        <button type="button" data-m="3">😐</button><button type="button" data-m="4">🙂</button>
+        <button type="button" data-m="5">😄</button>
+      </div>
+      <textarea id="act-notes" rows="3" placeholder="Notas (opcional)"></textarea>
+      <div class="row">
+        <button type="button" class="btn danger hidden" id="act-del">Eliminar</button>
+        <button type="submit" class="btn primary grow">Guardar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Hoja: categoría -->
+  <div id="sheet-cat" class="sheet hidden">
+    <div class="sheet-bg" data-close></div>
+    <form class="sheet-body" id="cat-form">
+      <div class="sheet-head">
+        <h2>Categoría</h2>
+        <button type="button" class="icon-btn" data-close>✕</button>
+      </div>
+      <div class="row">
+        <input id="cat-emoji" class="emoji-in" maxlength="4" placeholder="🙂">
+        <input id="cat-name" class="grow" placeholder="Nombre" required maxlength="40">
+      </div>
+      <div class="colors" id="cat-colors"></div>
+      <div class="row">
+        <button type="button" class="btn danger hidden" id="cat-del">Eliminar</button>
+        <button type="submit" class="btn primary grow">Guardar</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="lib/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

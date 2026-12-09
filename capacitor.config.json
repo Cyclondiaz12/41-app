@@ -1,0 +1,15 @@
+{
+  "appId": "com.cyclondiaz.app41",
+  "appName": "41",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0b1a33"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
