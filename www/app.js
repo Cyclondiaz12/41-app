@@ -4,7 +4,7 @@
  */
 (() => {
   'use strict';
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.0.1';
   const LS = {
     cats: '41.categories', acts: '41.activities', meta: '41.meta', cfg: '41.config', mode: '41.mode',
   };
@@ -97,7 +97,7 @@
     $('#sync-txt').textContent = txt || '';
   }
 
-  let syncing = false, syncAgain = false, syncTimer;
+  let syncing = false, syncAgain = false, syncTimer, lastSyncError = '';
   function scheduleSync(delay = 1500) {
     clearTimeout(syncTimer);
     syncTimer = setTimeout(sync, delay);
@@ -145,10 +145,12 @@
         list.forEach((r) => { if (r.dirty && stamp.get(r.id) === r.updated_at) delete r.dirty; });
       }
       persist();
+      lastSyncError = '';
       setSync('ok', 'al día');
       render();
     } catch (e) {
       console.error('sync', e);
+      lastSyncError = [e.code, e.message, e.hint, e.details].filter(Boolean).join(' · ') || String(e);
       setSync('err', 'error');
       if (/JWT|token|auth/i.test(e.message || '')) toast('Sesión expirada: vuelve a entrar');
       else if (/relation|does not exist|schema cache/i.test(e.message || '')) toast('Falta crear las tablas en Supabase');
@@ -340,6 +342,7 @@
     $('#acct-info').innerHTML = user
       ? `<div>Sesión: <b>${esc(user.email)}</b></div>
          <div class="muted small" style="margin:6px 0 12px">Última sincronización: ${meta.lastPull ? new Date(meta.lastPull).toLocaleString('es-MX') : '—'}</div>
+         ${lastSyncError ? `<div class="small" style="color:var(--danger);margin-bottom:12px;word-break:break-word">Último error: ${esc(lastSyncError)}</div>` : ''}
          <div class="row"><button class="btn grow" id="sync-now">Sincronizar ahora</button><button class="btn danger" id="logout">Salir</button></div>`
       : `<div>Modo local (sin cuenta)${sc ? '' : ' · servidor no configurado'}</div>
          <div class="muted small" style="margin:6px 0 12px">Tus datos solo están en este teléfono. Al entrar con una cuenta se suben a la nube.</div>
@@ -480,7 +483,11 @@
     $('#day-next').addEventListener('click', () => { curDay = addDays(curDay, 1); render(); });
     $('#day-label').addEventListener('click', () => { curDay = today(); render(); });
     $('#fab').addEventListener('click', () => openAct());
-    $('#sync-btn').addEventListener('click', () => (user ? sync() : toast('Modo local: entra con tu cuenta en Ajustes para sincronizar')));
+    $('#sync-btn').addEventListener('click', () => {
+      if (!user) return toast('Modo local: entra con tu cuenta en Ajustes para sincronizar');
+      if (lastSyncError) alert('Error de sincronización:\n\n' + lastSyncError + '\n\nSe reintentará al cerrar este mensaje.');
+      sync();
+    });
 
     document.addEventListener('click', (e) => {
       const t = e.target.closest('[data-act],[data-cat],[data-hc],[data-sc],[data-col],[data-d],[data-m],[data-close],#sync-now,#logout,#go-login');
